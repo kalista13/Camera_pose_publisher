@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+import rospy
+from apriltag_ros.msg import AprilTagDetectionArray
+from geometry_msgs.msg import Pose
+
+def callback(msg):
+    print("Callback triggered!")  # DEBUG
+
+    if len(msg.detections) == 0:
+        print("No detections.")
+        return
+
+    det = msg.detections[0]
+    tag_pose = det.pose.pose.pose
+    print("Publishing:", tag_pose)
+
+    camera_pose_pub.publish(tag_pose)
+
+def main():
+    rospy.init_node('camera_pose_publisher')   # <-- ABSOLUTELY REQUIRED
+    print("Camera pose publisher running...")
+
+    rospy.Subscriber("/tag_detections", AprilTagDetectionArray, callback)
+    global camera_pose_pub
+    camera_pose_pub = rospy.Publisher("/camera_pose", Pose, queue_size=10)
+
+    rospy.spin()
+
+if __name__ == "__main__":
+    main()
